@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "io.github.bevzaanton.dragoman",
   "name": "Dragoman",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "author": "bevzaanton",
   "license": "MIT",
-  "description": "Translate selected text, a screen area (OCR) or typed text in a themed popup.",
+  "description": "Translate selected text, a screen area (even in fullscreen games) or typed text, with automatic fallback between services.",
   "kinds": ["overlay"],
   "keepLoaded": true,
   "entryPoints": { "overlay": "Dragoman.qml" }
