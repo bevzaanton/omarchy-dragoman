@@ -104,7 +104,7 @@ Item {
         spacing: Style.spacing.lg
 
         // ---- languages -------------------------------------------------------
-        PanelSectionHeader { Layout.fillWidth: true; text: strings.t("settings.languages") }
+        PanelSectionHeader { Layout.fillWidth: true; foreground: Commons.Color.menu.text; text: strings.t("settings.languages") }
 
         RowLayout {
           Layout.fillWidth: true
@@ -134,7 +134,8 @@ Item {
         }
 
         // ---- services --------------------------------------------------------
-        PanelSectionHeader { Layout.fillWidth: true; text: strings.t("settings.services") }
+        PanelSeparator { Layout.fillWidth: true; Layout.topMargin: Style.spacing.md; foreground: Commons.Color.menu.text }
+        PanelSectionHeader { Layout.fillWidth: true; foreground: Commons.Color.menu.text; text: strings.t("settings.services") }
 
         Dropdown {
           label: strings.t("settings.defaultProvider")
@@ -238,7 +239,8 @@ Item {
         Hint { text: strings.t("settings.llmHint") }
 
         // ---- hotkeys ---------------------------------------------------------
-        PanelSectionHeader { Layout.fillWidth: true; text: strings.t("settings.hotkeys") }
+        PanelSeparator { Layout.fillWidth: true; Layout.topMargin: Style.spacing.md; foreground: Commons.Color.menu.text }
+        PanelSectionHeader { Layout.fillWidth: true; foreground: Commons.Color.menu.text; text: strings.t("settings.hotkeys") }
 
         RowLayout {
           Layout.fillWidth: true
@@ -356,7 +358,8 @@ Item {
         }
 
         // ---- OCR -------------------------------------------------------------
-        PanelSectionHeader { Layout.fillWidth: true; text: strings.t("settings.ocr") }
+        PanelSeparator { Layout.fillWidth: true; Layout.topMargin: Style.spacing.md; foreground: Commons.Color.menu.text }
+        PanelSectionHeader { Layout.fillWidth: true; foreground: Commons.Color.menu.text; text: strings.t("settings.ocr") }
 
         MultiSelect {
           Layout.fillWidth: true
@@ -377,7 +380,8 @@ Item {
         }
 
         // ---- other -----------------------------------------------------------
-        PanelSectionHeader { Layout.fillWidth: true; text: strings.t("settings.other") }
+        PanelSeparator { Layout.fillWidth: true; Layout.topMargin: Style.spacing.md; foreground: Commons.Color.menu.text }
+        PanelSectionHeader { Layout.fillWidth: true; foreground: Commons.Color.menu.text; text: strings.t("settings.other") }
 
         Toggle {
           Layout.fillWidth: true
