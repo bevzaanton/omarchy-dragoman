@@ -1,38 +1,56 @@
-# Dragoman
+<h1 align="center">Dragoman</h1>
 
-A translator for the [Omarchy](https://omarchy.org) shell, in three ways:
+<p align="center">
+  Translate the selection, a screen area or whatever you type,<br>
+  right inside the <a href="https://omarchy.org">Omarchy</a> shell.
+</p>
 
-| Hotkey (default) | What it does |
-|---|---|
-| `Super + D` | Translate the selected text |
-| `Super + Shift + D` | Select a screen area; its text is recognised (OCR) and translated |
-| `Super + Alt + D` | Open the translator and type; it translates when you stop typing |
+<p align="center">
+  <a href="https://omarchy.org"><img src="https://img.shields.io/badge/Omarchy-shell%20plugin-1a1b26?style=flat-square" alt="Omarchy shell plugin"></a>
+  <img src="https://img.shields.io/badge/Hyprland-Quickshell-1a1b26?style=flat-square" alt="Hyprland · Quickshell">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1a1b26?style=flat-square" alt="MIT license"></a>
+</p>
 
-The popup is a native Omarchy shell overlay: it follows your theme, animation
-setting and Omarchy language, and it shows above fullscreen games without
-knocking them out of fullscreen. `Esc` always closes it.
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#use">Use</a> ·
+  <a href="#services">Services</a> ·
+  <a href="#settings">Settings</a> ·
+  <a href="#privacy-and-safety">Privacy</a> ·
+  <a href="#remove">Remove</a>
+</p>
 
-## Languages
+Press `Super + D` on any selected text and a translation card opens over your
+desktop. It looks like the rest of Omarchy because it *is* part of Omarchy: a
+native shell overlay that follows your theme, animation setting and Omarchy
+language, and stays on top even over fullscreen games. Works out of the box,
+no API key needed.
 
-Dragoman is not tied to any language pair. In settings you pick **your
-language** and a **second language**. With the target set to *Auto*, text in
-your language is translated into the second one and everything else into
-yours. Any of 40 languages can also be picked directly in the popup.
+<p align="center">
+  <img src="preview.png" alt="Dragoman translating a German notice into English" width="736">
+</p>
 
-## Services
+## Features
 
-| Service | Key | Notes |
-|---|---|---|
-| DuckDuckGo via [Mozhi](https://codeberg.org/aryak/mozhi) | none | default, works right after install; public instances, editable list |
-| DeepL | required (the free key ends in `:fx`) | add a key and pick it as the default for the best quality |
-| Google | none | unofficial endpoint; may answer 429 on shared IPs |
-| Any OpenAI-compatible LLM | optional | OpenAI, OpenRouter, or a local Ollama / LM Studio |
-
-When a service fails (rate limit, network, rejected key, unsupported
-language), Dragoman tries the next one in your fallback order and says so in
-the status line, e.g. `Google: rate limited (429) · translated by DuckDuckGo`.
-Fallback can be turned off. You can also switch service from the popup to
-translate the same text again.
+- **Three ways in.** Translate the selected text, select a screen area and
+  translate the text in it (OCR), or open the card and type: it translates
+  when you stop typing.
+- **Any language pair.** Pick your language and a second one. On *Auto*, text
+  in your language goes into the second one and everything else into yours.
+  41 languages can also be picked directly in the card.
+- **Several services, one card.** DuckDuckGo (via Mozhi), DeepL, Google, or any
+  OpenAI-compatible LLM, including a local Ollama. Switch service right in the
+  card to translate the same text again.
+- **Fallback that tells you.** If a service fails, the next one takes over and
+  the status line says what happened, for example
+  `Google: rate limited (429) · translated by DuckDuckGo · from English`.
+- **Hotkeys you set in the app.** Record a new combination in settings.
+  Dragoman shows what already uses a key and asks before replacing it, and
+  rolls back if Hyprland rejects the change.
+- **Keyboard first.** `Esc` always closes, `Ctrl + Enter` translates now,
+  `Ctrl + Shift + C` copies the translation.
+- **English and Ukrainian UI**, chosen from your Omarchy language.
 
 ## Install
 
@@ -40,34 +58,103 @@ translate the same text again.
 omarchy plugin add https://github.com/bevzaanton/omarchy-dragoman --enable
 ```
 
-Then open the translator settings (the gear in the popup, or
-`omarchy-shell shell summon io.github.bevzaanton.dragoman '{"mode":"settings"}'`)
-and press **Connect to Hyprland**. That adds one line to
-`~/.config/hypr/hyprland.lua` (a backup is saved next to it) which loads the
-generated `~/.config/hypr/dragoman.lua`. Hotkeys are changed in settings; if a
-key is already taken you see by what and can choose to replace it.
+Then connect the hotkeys:
 
-### Dependencies
+1. Open the settings: the gear in the card, or
+   `omarchy-shell shell summon io.github.bevzaanton.dragoman '{"mode":"settings"}'`.
+2. In **Hotkeys**, press **Connect to Hyprland**.
 
-- `wl-clipboard` — reading the selection, copying the translation
-- `slurp`, `grim`, `tesseract` and `tesseract-data-<lang>` for each language
-  you want to recognise — screen-area translation
-- `hyprpicker` (optional) — freezes the screen while you select an area
+This adds one line to `~/.config/hypr/hyprland.lua` (a backup is saved next to
+it) that loads the generated `~/.config/hypr/dragoman.lua`. Dragoman never
+touches your Hyprland config without that button.
 
-All are in the Arch repositories; Omarchy ships most of them.
+### Requirements
 
-## Where things are kept
+| Package | Needed for |
+|---|---|
+| `wl-clipboard` | reading the selection, copying the translation |
+| `slurp`, `grim`, `tesseract` | translating a screen area |
+| `tesseract-data-<lang>` | each language you want to recognise on screen |
+| `hyprpicker` *(optional)* | freezing the screen while you select an area |
 
-- `~/.config/dragoman/config.json` — settings
-- `~/.config/dragoman/keys.json` — API keys, created readable only by you
-  (`$DEEPL_AUTH_KEY` is used when no DeepL key is saved)
-- `~/.config/hypr/dragoman.lua` — generated hotkeys
+All are in the Arch repositories, and Omarchy ships most of them. Missing ones
+are named in the card when you need them.
 
-## Privacy
+## Use
 
-Text you translate is sent to the service you use, and only there. An LLM key
-is sent only to the base URL it was saved for. Nothing is sent in the
-background. Translations are shown as plain text, never as rich text.
+| Hotkey (default) | What it does |
+|---|---|
+| `Super + D` | Translate the selected text |
+| `Super + Shift + D` | Select a screen area and translate the text in it |
+| `Super + Alt + D` | Open the card and type |
+
+The card itself:
+
+| Key | Action |
+|---|---|
+| `Esc` | Close |
+| `Ctrl + Enter` | Translate now |
+| `Ctrl + Shift + C` | Copy the translation |
+
+The selection is copied the way Omarchy's universal copy does it
+(`Ctrl + Shift + C` in terminals, `Ctrl + C` elsewhere). If you prefer, switch
+to the primary selection in settings and nothing gets copied.
+
+## Services
+
+| Service | Key | Notes |
+|---|---|---|
+| **DuckDuckGo** via [Mozhi](https://codeberg.org/aryak/mozhi) | none | The default. Uses public Mozhi instances; you can edit the list. |
+| **DeepL** | required (free keys end in `:fx`) | The best quality. Add a key and make it the default. |
+| **Google** | none | Unofficial endpoint, marked unstable: may answer 429 on shared IPs. |
+| **LLM** | optional | Any OpenAI-compatible API: OpenAI, OpenRouter, a local Ollama or LM Studio. |
+
+Fallback order is yours to set, and fallback can be turned off. Services
+without a key are skipped quietly.
+
+## Settings
+
+<img src="docs/settings.png" alt="Dragoman settings" width="480" align="right">
+
+Open them from the gear in the card. Changes are saved as you make them;
+hotkeys take effect when you press **Apply hotkeys**.
+
+- **Languages:** your language, the second one, and the typing delay.
+- **Services:** default service, fallback on/off and order, DeepL key, Mozhi
+  instances, LLM base URL, model and key.
+- **Hotkeys:** record, clear or restore the defaults; see conflicts; choose
+  how the selection is read.
+- **Screen text:** which languages to recognise, and whether to freeze the
+  screen while selecting.
+- **Other:** close the card after copying.
+
+<br clear="right">
+
+## Privacy and safety
+
+- Text is sent only to the service that translates it, and only when you ask.
+  Nothing runs in the background.
+- API keys live in `~/.config/dragoman/keys.json`, readable only by you. They
+  never appear in command lines or in Omarchy's `shell.json`.
+  (`$DEEPL_AUTH_KEY` is used when no DeepL key is saved.)
+- An LLM key is sent only to the base URL it was saved for. Plain `http://` is
+  allowed only for `localhost`.
+- Translations are always shown as plain text, never as rich text. Requests
+  have timeouts and size limits.
+
+## Files
+
+| Path | Contents |
+|---|---|
+| `~/.config/dragoman/config.json` | Settings |
+| `~/.config/dragoman/keys.json` | API keys (mode `0600`) |
+| `~/.config/hypr/dragoman.lua` | Generated hotkeys; change them in settings |
+
+## Update
+
+```bash
+omarchy plugin update io.github.bevzaanton.dragoman
+```
 
 ## Remove
 
@@ -87,9 +174,9 @@ node tests/live.mjs mozhi   # smoke test against a real service
 tools/dev-reload            # load this checkout into the running shell
 ```
 
-The translation logic lives in plain JavaScript (`logic/`, `providers/`) so it
-can be tested outside the shell; the QML files only draw and wire it.
+Translation logic is plain JavaScript (`logic/`, `providers/`), so it is
+tested outside the shell; the QML files only draw and wire it.
 
 ## License
 
-MIT
+[MIT](LICENSE)
