@@ -139,8 +139,6 @@ without a key are skipped quietly.
 
 ## Settings
 
-<img src="docs/settings.png" alt="Dragoman settings" width="480" align="right">
-
 Open them from the gear in the card. Changes are saved as you make them;
 hotkeys take effect when you press **Apply hotkeys**.
 
@@ -153,7 +151,9 @@ hotkeys take effect when you press **Apply hotkeys**.
   screen while selecting.
 - **Other:** close the card after copying.
 
-<br clear="right">
+<p align="center">
+  <img src="docs/settings.png" alt="Dragoman settings" width="560">
+</p>
 
 ## Privacy and safety
 
