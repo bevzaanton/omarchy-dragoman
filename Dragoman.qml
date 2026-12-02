@@ -207,7 +207,7 @@ Item {
       if (mySeq !== root.seq) return  // a newer request superseded this one
       root.busy = false
       if (r.ok) root.resultText = r.text
-      var line = Status.line(r, activeProvider, function(k) { return strings.t(k) }, model)
+      var line = Status.line(r, activeProvider, function(k) { return strings.t(k) }, model, Commons.I18n.language)
       if (r.ok && truncated) line += " · " + strings.t("status.truncated").arg(Limits.MAX_INPUT_CHARS)
       setStatus(line, !r.ok)
       console.log("[dragoman] " + (r.ok ? "ok " + r.provider + " " + r.target : "failed") + " attempts=" + JSON.stringify(r.attempts))

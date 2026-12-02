@@ -90,6 +90,14 @@ function nativeName(code) {
   return l ? l.native : String(code || "")
 }
 
+// Name to show in a UI running in `uiLanguage`: the English name in an
+// English UI, the language's own name otherwise.
+function displayName(code, uiLanguage) {
+  var l = get(code)
+  if (!l) return String(code || "")
+  return !uiLanguage || normalize(uiLanguage) === "en" ? l.name : l.native
+}
+
 function deeplTarget(code) {
   var l = get(code)
   return l ? l.deepl : ""

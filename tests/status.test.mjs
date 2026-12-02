@@ -31,3 +31,9 @@ test("total failure", () => {
 test("LLM shows the model", () => {
   assert.equal(String(S.line({ ok: true, provider: "openai", detected: "", attempts: [] }, "openai", t, "qwen3")), "LLM · qwen3")
 })
+
+test("status names the detected language in the UI language", () => {
+  const r = { ok: true, provider: "mozhi", detected: "de", attempts: [] }
+  assert.equal(String(S.line(r, "mozhi", t, "", "en")), "DuckDuckGo · from German")
+  assert.equal(String(S.line(r, "mozhi", t, "", "uk")), "DuckDuckGo · from Deutsch")
+})
