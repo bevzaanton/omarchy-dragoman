@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.svg" alt="" width="112">
+</p>
+
 <h1 align="center">Dragoman</h1>
 
 <p align="center">
@@ -29,7 +33,7 @@ language, and stays on top even over fullscreen games. Works out of the box,
 no API key needed.
 
 <p align="center">
-  <img src="preview.png" alt="Dragoman translating a German notice into English" width="736">
+  <img src="preview.png" alt="Dragoman translating a German notice into English">
 </p>
 
 ## Why Dragoman
@@ -193,6 +197,7 @@ hyprctl reload
 node tests/run.mjs          # unit tests, no Quickshell needed
 node tests/live.mjs mozhi   # smoke test against a real service
 tools/dev-reload            # load this checkout into the running shell
+tools/make-preview          # rebuild preview.png from docs/card.png
 ```
 
 Translation logic is plain JavaScript (`logic/`, `providers/`), so it is

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Dragoman</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#24283b"/>
+      <stop offset="1" stop-color="#13141c"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7aa2f7"/>
+      <stop offset="1" stop-color="#bb9af7"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
+  <rect x="17" y="17" width="478" height="478" rx="111" fill="none" stroke="#414868" stroke-width="2"/>
+
+  <!-- A "D" that is also a speech bubble: straight back, round front, and a
+       tail under the back. -->
+  <path d="M150 124 H262 A124 124 0 0 1 262 372 H206 L150 418 V124 Z"
+        fill="none" stroke="url(#ink)" stroke-width="34" stroke-linejoin="round"/>
+
+  <!-- Both ways: one line of text goes out, the other comes back. -->
+  <g fill="none" stroke="#c0caf5" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M206 210 H312"/>
+    <path d="M282 180 L312 210 L282 240"/>
+    <path d="M312 290 H206"/>
+    <path d="M236 260 L206 290 L236 320"/>
+  </g>
+</svg>
