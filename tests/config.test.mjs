@@ -70,3 +70,13 @@ test("recent targets", () => {
   const c = C.normalize({ recentTargets: ["de", "fr"] })
   eq(C.rememberTarget(c, "FR"), ["fr", "de"])
 })
+
+test("settings helpers", () => {
+  const c = C.normalize({ hotkeyReplace: { selection: true, bogus: true } })
+  assert.equal(c.hotkeyReplace.selection, true); assert.equal(c.hotkeyReplace.bogus, undefined)
+  const d = C.set(c, "openai.model", "m")
+  assert.equal(d.openai.model, "m"); assert.equal(c.openai.model, "")
+  eq(C.moveProvider(["a", "b", "c"], "c", -1), ["a", "c", "b"])
+  eq(C.moveProvider(["a", "b"], "a", -1), ["a", "b"])
+  eq(C.parseInstances("https://a.example/, http://b.example\nhttps://a.example  https://c.example"), ["https://a.example", "https://c.example"])
+})

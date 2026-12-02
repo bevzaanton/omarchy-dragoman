@@ -9,6 +9,7 @@ import qs.Ui
 import "logic/Config.js" as Config
 import "logic/Chain.js" as Chain
 import "logic/Direction.js" as Direction
+import "logic/Hotkeys.js" as Hotkeys
 import "logic/Languages.js" as Languages
 import "logic/Limits.js" as Limits
 import "logic/OcrText.js" as OcrText
@@ -76,6 +77,9 @@ Item {
   property string target: config.target
   property string provider: config.provider
   property var installedTesseract: []
+  property string view: "translate"
+  property string settingsMessage: ""
+  property bool settingsMessageIsError: false
 
   readonly property var providerModules: ({ deepl: DeepL, google: Google, mozhi: Mozhi, openai: OpenAI })
 
@@ -109,12 +113,27 @@ Item {
   }
 
   function close() {
+    cancelRecording()
     root.opened = false
   }
 
   function dismiss() {
+    cancelRecording()
     root.opened = false
     if (root.shell && typeof root.shell.hide === "function") root.shell.hide(root.pluginId)
+  }
+
+  function showTranslator() {
+    cancelRecording()
+    root.view = "translate"
+    show()
+  }
+
+  function showSettings() {
+    root.view = "settings"
+    root.settingsMessage = ""
+    refreshBinds()
+    show()
   }
 
   function show() {
@@ -125,8 +144,9 @@ Item {
   function runMode(mode) {
     if (mode === "selection") readSelection()
     else if (mode === "ocr") startOcr()
-    else if (mode === "settings") show()  // settings view comes with phase 5
+    else if (mode === "settings") showSettings()
     else {
+      root.view = "translate"
       show()
       Qt.callLater(function() { if (cardLoader.item) cardLoader.item.focusSource(true) })
     }
@@ -308,6 +328,205 @@ Item {
     }
   }
 
+
+  // ---- settings: files -------------------------------------------------------------
+  Exec { id: exec }
+
+  function settingsNote(text, isError) {
+    root.settingsMessage = text || ""
+    root.settingsMessageIsError = !!isError
+  }
+
+  function writeConfig(next) {
+    exec.run(["mkdir", "-p", root.configDir], function(code) {
+      if (code !== 0) return settingsNote(strings.t("settings.writeFailed").arg(root.configDir), true)
+      configFile.setText(JSON.stringify(next, null, 2) + "\n")
+      settingsNote(strings.t("settings.saved"))
+    })
+  }
+
+  function updateConfig(path, value) {
+    var next = Config.normalize(Config.set(root.config, path, value), root.env)
+    if (path === "provider") root.provider = next.provider
+    if (path === "hotkeys" || path.indexOf("hotkey") === 0 || path === "selectionSource") refreshConflicts(next)
+    writeConfig(next)
+  }
+
+  // keys.json is created readable by the user only.
+  function writeKeys(next) {
+    var path = root.configDir + "/keys.json"
+    exec.run(["sh", "-c", 'umask 077 && mkdir -p "$(dirname "$1")" && cat > "$1.tmp" && chmod 600 "$1.tmp" && mv -f "$1.tmp" "$1"', "sh", path],
+      function(code) {
+        if (code !== 0) return settingsNote(strings.t("settings.writeFailed").arg(path), true)
+        keysFile.reload()
+        settingsNote(strings.t("settings.saved"))
+      }, JSON.stringify(next, null, 2) + "\n")
+  }
+
+  function saveDeeplKey(key) {
+    writeKeys({ deepl: String(key || "").trim(), openai: root.keys.openai })
+  }
+
+  readonly property string llmKey: Config.keyFor(root.keys, root.config.openai.baseUrl)
+
+  function saveLlmKey(key) {
+    writeKeys(Config.withOpenAIKey(root.keys, root.config.openai.baseUrl, key))
+  }
+
+  // ---- settings: hotkeys ------------------------------------------------------------
+  readonly property string hyprDir: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/hypr"
+  readonly property bool hyprConnected: Hotkeys.isRequired(hyprlandLuaFile.text())
+  property var hyprBinds: []
+  property var hotkeyConflicts: ({})
+  property string recordingAction: ""
+
+  FileView {
+    id: hyprlandLuaFile
+    path: root.hyprDir + "/hyprland.lua"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+  }
+  FileView {
+    id: dragomanLuaFile
+    path: root.hyprDir + "/dragoman.lua"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+  }
+
+  function refreshBinds() {
+    exec.run(["hyprctl", "binds", "-j"], function(code, out) {
+      root.hyprBinds = code === 0 ? parseJsonArray(out) : []
+      refreshConflicts(root.config)
+    })
+  }
+
+  function parseJsonArray(raw) {
+    try { var v = JSON.parse(raw); return Array.isArray(v) ? v : [] } catch (e) { return [] }
+  }
+
+  function refreshConflicts(c) {
+    var out = {}
+    for (var i = 0; i < Config.HOTKEY_ACTIONS.length; i++) {
+      var a = Config.HOTKEY_ACTIONS[i]
+      out[a] = Hotkeys.conflicts(c.hotkeys[a], root.hyprBinds)
+    }
+    root.hotkeyConflicts = out
+  }
+
+  function setHotkey(action, combo) {
+    var hk = JSON.parse(JSON.stringify(root.config.hotkeys))
+    hk[action] = combo
+    var rep = JSON.parse(JSON.stringify(root.config.hotkeyReplace))
+    rep[action] = false
+    var next = Config.normalize(Config.set(Config.set(root.config, "hotkeys", hk), "hotkeyReplace", rep), root.env)
+    refreshConflicts(next)
+    writeConfig(next)
+  }
+
+  function resetHotkeys() {
+    var next = Config.normalize(Config.set(Config.set(root.config, "hotkeys", Config.DEFAULT_HOTKEYS),
+      "hotkeyReplace", { selection: false, ocr: false, input: false, settings: false }), root.env)
+    refreshConflicts(next)
+    writeConfig(next)
+  }
+
+  // While recording, a submap with no binds except Escape keeps Hyprland from
+  // acting on the combination. Escape there resets the submap and tells us.
+  readonly property string recordSubmapLua: 'hl.define_submap("dragoman-record", function() '
+    + 'hl.bind("Escape", function() hl.dispatch(hl.dsp.submap("reset")) '
+    + 'hl.dispatch(hl.dsp.global("dragoman:record-cancel")) end) end)'
+
+  function startRecording(action) {
+    root.recordingAction = action
+    settingsNote("")
+    exec.run(["hyprctl", "eval", root.recordSubmapLua], function() {
+      exec.run(["hyprctl", "dispatch", 'hl.dsp.submap("dragoman-record")'], function() {})
+    })
+    recordTimeout.restart()
+    if (cardLoader.item) cardLoader.item.focusRecorder()
+  }
+
+  function endRecording() {
+    recordTimeout.stop()
+    var was = root.recordingAction
+    root.recordingAction = ""
+    if (was) exec.run(["hyprctl", "dispatch", 'hl.dsp.submap("reset")'], function() {})
+  }
+
+  function cancelRecording() {
+    if (root.recordingAction) endRecording()
+  }
+
+  function finishRecording(combo) {
+    var action = root.recordingAction
+    endRecording()
+    if (!Hotkeys.isAcceptable(combo)) return settingsNote(strings.t("hotkey.invalid"), true)
+    setHotkey(action, Hotkeys.normalize(combo))
+  }
+
+  Timer { id: recordTimeout; interval: 10000; onTriggered: root.cancelRecording() }
+
+  GlobalShortcut {
+    appid: "dragoman"
+    name: "record-cancel"
+    description: "Dragoman: cancel hotkey recording (internal)"
+    onPressed: { root.recordTimeout.stop(); root.recordingAction = "" }
+  }
+
+  // Write a Hyprland file, reload, and restore the old content if Hyprland
+  // reports new config errors.
+  function applyHyprFile(fileView, content, done) {
+    var previous = fileView.text()
+    exec.run(["hyprctl", "configerrors"], function(c0, before) {
+      fileView.setText(content)
+      exec.run(["hyprctl", "reload", "config-only"], function() {
+        exec.run(["hyprctl", "configerrors"], function(c1, after) {
+          var a = String(after || "").trim(), b = String(before || "").trim()
+          if (a && a !== b) {
+            fileView.setText(previous)
+            exec.run(["hyprctl", "reload", "config-only"], function() {})
+            done(false, a.split("\n")[0].slice(0, 200))
+          } else {
+            done(true, "")
+          }
+        })
+      })
+    })
+  }
+
+  function applyHotkeys() {
+    var lua = Hotkeys.generateLua(root.config.hotkeys, {
+      selectionSource: root.config.selectionSource,
+      replace: root.config.hotkeyReplace
+    })
+    applyHyprFile(dragomanLuaFile, lua, function(ok, error) {
+      if (ok) settingsNote(strings.t("hotkey.applied"))
+      else settingsNote(strings.t("hotkey.rolledBack").arg(error), true)
+      refreshBinds()
+    })
+  }
+
+  function connectHyprland() {
+    var src = hyprlandLuaFile.text()
+    if (!src) return settingsNote(strings.t("settings.writeFailed").arg(root.hyprDir + "/hyprland.lua"), true)
+    var backup = root.hyprDir + "/hyprland.lua.bak.dragoman." + Math.floor(Date.now() / 1000)
+    exec.run(["cp", "--", root.hyprDir + "/hyprland.lua", backup], function(code) {
+      if (code !== 0) return settingsNote(strings.t("settings.writeFailed").arg(backup), true)
+      var lua = Hotkeys.generateLua(root.config.hotkeys, {
+        selectionSource: root.config.selectionSource,
+        replace: root.config.hotkeyReplace
+      })
+      dragomanLuaFile.setText(lua)
+      applyHyprFile(hyprlandLuaFile, Hotkeys.withRequire(src), function(ok, error) {
+        if (ok) settingsNote(strings.t("hotkey.applied"))
+        else settingsNote(strings.t("hotkey.rolledBack").arg(error), true)
+        refreshBinds()
+      })
+    })
+  }
+
   // ---- global shortcuts ------------------------------------------------------------
   Variants {
     model: ["selection", "ocr", "input", "settings"]
@@ -340,7 +559,7 @@ Item {
       id: cardLoader
       anchors.centerIn: parent
       width: Math.min(Style.space(640), overlay.width - Style.gapsOut * 4)
-      height: Math.min(Style.space(460), overlay.height - Style.gapsOut * 4)
+      height: Math.min(Style.space(root.view === "settings" ? 620 : 460), overlay.height - Style.gapsOut * 4)
       active: true
       sourceComponent: TranslatorCard { app: root }
     }

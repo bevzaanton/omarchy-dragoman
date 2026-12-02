@@ -26,6 +26,7 @@ function defaults(env) {
     closeAfterCopy: false,
     ocr: { languages: [], freeze: true },
     hotkeys: JSON.parse(JSON.stringify(DEFAULT_HOTKEYS)),
+    hotkeyReplace: { selection: false, ocr: false, input: false, settings: false },
     recentTargets: []
   }
 }
@@ -88,6 +89,12 @@ function normalize(raw, env) {
       if (typeof r.hotkeys[a] === "string") c.hotkeys[a] = r.hotkeys[a].slice(0, 80)
     }
   }
+  if (r.hotkeyReplace && typeof r.hotkeyReplace === "object") {
+    for (var h = 0; h < HOTKEY_ACTIONS.length; h++) {
+      var act = HOTKEY_ACTIONS[h]
+      if (typeof r.hotkeyReplace[act] === "boolean") c.hotkeyReplace[act] = r.hotkeyReplace[act]
+    }
+  }
   if (Array.isArray(r.recentTargets))
     c.recentTargets = r.recentTargets.map(Languages.normalize).filter(function(x, i, a) { return x && a.indexOf(x) === i }).slice(0, 5)
   return c
@@ -145,4 +152,35 @@ function providerCfg(c, keys, envDeeplKey) {
     mozhiInstances: c.mozhiInstances,
     openai: { baseUrl: c.openai.baseUrl, model: c.openai.model, key: keyFor(keys, c.openai.baseUrl) }
   }
+}
+
+// Deep copy with one change applied at a dotted path: set(c, "openai.model", "x").
+function set(c, path, value) {
+  var next = JSON.parse(JSON.stringify(c))
+  var keys = String(path).split(".")
+  var o = next
+  for (var i = 0; i < keys.length - 1; i++) {
+    if (!o[keys[i]] || typeof o[keys[i]] !== "object") o[keys[i]] = {}
+    o = o[keys[i]]
+  }
+  o[keys[keys.length - 1]] = value
+  return next
+}
+
+// Move a provider one step up (-1) or down (+1) in the fallback order.
+function moveProvider(order, id, delta) {
+  var list = order.slice()
+  var i = list.indexOf(id)
+  var j = i + delta
+  if (i < 0 || j < 0 || j >= list.length) return list
+  list[i] = list[j]
+  list[j] = id
+  return list
+}
+
+// Mozhi instances typed one per line or comma-separated.
+function parseInstances(text) {
+  return String(text || "").split(/[\s,]+/).map(function(s) { return Limits.stripTrailingSlash(s) })
+    .filter(function(s, i, a) { return s && /^https:\/\//i.test(s) && Limits.isAllowedBaseUrl(s) && a.indexOf(s) === i })
+    .slice(0, Limits.MAX_MOZHI_INSTANCES)
 }

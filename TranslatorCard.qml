@@ -23,6 +23,7 @@ BorderSurface {
   padding: Style.spacing.panelPadding
 
   function focusSource(selectAll) {
+    if (app.view !== "translate") return
     source.forceActiveFocus()
     if (selectAll) source.selectAll()
     else source.cursorPosition = source.length
@@ -48,7 +49,21 @@ BorderSurface {
   // Swallow clicks so they do not reach the scrim behind the card.
   MouseArea { anchors.fill: parent; onClicked: {} }
 
+  function focusRecorder() { settingsView.focusRecorder() }
+
+  SettingsView {
+    id: settingsView
+    app: card.app
+    visible: app.view === "settings"
+    anchors.fill: parent
+    anchors.topMargin: card.contentTopInset
+    anchors.bottomMargin: card.contentBottomInset
+    anchors.leftMargin: card.contentLeftInset
+    anchors.rightMargin: card.contentRightInset
+  }
+
   ColumnLayout {
+    visible: app.view === "translate"
     anchors.fill: parent
     anchors.topMargin: card.contentTopInset
     anchors.bottomMargin: card.contentBottomInset

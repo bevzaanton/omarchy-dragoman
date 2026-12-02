@@ -26,7 +26,8 @@ test("every key used in QML exists in en.json", () => {
   }
   const err = ["auth", "rate_limit", "network", "unsupported_language", "not_configured", "bad_response"]
   for (const e of err) keys.add("err." + e)
-  for (const k of keys) assert.ok(k in en, "missing key " + k)
+  for (const a of ["selection", "ocr", "input", "settings"]) keys.add("hotkey." + a)
+  for (const k of keys) if (!k.endsWith(".")) assert.ok(k in en, "missing key " + k)
 })
 
 // Untrusted text (network, clipboard, OCR, settings) must never reach a rich
