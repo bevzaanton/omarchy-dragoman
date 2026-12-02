@@ -2,7 +2,7 @@
 .import "Languages.js" as Languages
 .import "Limits.js" as Limits
 
-var PROVIDERS = ["deepl", "google", "mozhi", "openai"]
+var PROVIDERS = ["mozhi", "deepl", "google", "openai"]
 var SELECTION_SOURCES = ["copy", "primary"]
 var HOTKEY_ACTIONS = ["selection", "ocr", "input", "settings"]
 var DEFAULT_HOTKEYS = { selection: "SUPER + D", ocr: "SUPER + SHIFT + D", input: "SUPER + ALT + D", settings: "" }
@@ -17,8 +17,8 @@ function defaults(env) {
     mine: mine,
     second: second,
     target: "auto",
-    provider: "deepl",
-    fallback: { enabled: true, order: ["deepl", "google", "mozhi", "openai"] },
+    provider: "mozhi",
+    fallback: { enabled: true, order: ["mozhi", "deepl", "google", "openai"] },
     mozhiInstances: ["https://mozhi.ducks.party", "https://mozhi.adminforge.de"],
     openai: { baseUrl: "https://api.openai.com/v1", model: "" },
     debounceMs: 700,

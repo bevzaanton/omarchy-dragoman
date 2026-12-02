@@ -22,7 +22,7 @@ test("normalize drops junk and keeps valid values", () => {
     hotkeys: { selection: "SUPER + T", bogus: "x" }, extra: true
   }, {})
   assert.equal(c.mine, "uk"); assert.equal(c.second, "en")
-  assert.equal(c.provider, "deepl"); assert.equal(c.target, "de")
+  assert.equal(c.provider, "mozhi"); assert.equal(c.target, "de")
   assert.equal(c.fallback.enabled, false)
   eq(c.fallback.order, ["mozhi", "google"])
   eq(c.mozhiInstances, ["https://ok.example"])
@@ -36,7 +36,7 @@ test("normalize drops junk and keeps valid values", () => {
 
 test("normalize survives garbage input", () => {
   for (const raw of [null, undefined, 3, "x", [], { fallback: 1, openai: "x", ocr: [] }])
-    assert.equal(C.normalize(raw, {}).provider, "deepl")
+    assert.equal(C.normalize(raw, {}).provider, "mozhi")
 })
 
 test("LLM keys are bound to their origin", () => {

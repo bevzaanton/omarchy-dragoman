@@ -23,9 +23,9 @@ yours. Any of 40 languages can also be picked directly in the popup.
 
 | Service | Key | Notes |
 |---|---|---|
-| DeepL | required (the free key ends in `:fx`) | default |
+| DuckDuckGo via [Mozhi](https://codeberg.org/aryak/mozhi) | none | default, works right after install; public instances, editable list |
+| DeepL | required (the free key ends in `:fx`) | add a key and pick it as the default for the best quality |
 | Google | none | unofficial endpoint; may answer 429 on shared IPs |
-| DuckDuckGo via [Mozhi](https://codeberg.org/aryak/mozhi) | none | public instances, editable list |
 | Any OpenAI-compatible LLM | optional | OpenAI, OpenRouter, or a local Ollama / LM Studio |
 
 When a service fails (rate limit, network, rejected key, unsupported
