@@ -1,0 +1,12 @@
+#!/bin/bash
+# Reload the plugin from this checkout. The shell caches compiled QML by
+# path, so a plain rescan keeps running the old code; linking the checkout
+# under a fresh directory name forces a clean load.
+set -euo pipefail
+plugins="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins"
+here=$(cd "$(dirname "$0")/.." && pwd)
+for link in "$plugins"/dragoman-dev-* "$plugins"/dragoman-dev[0-9]* "$plugins"/io.github.bevzaanton.dragoman; do
+  [[ -L $link && $(readlink "$link") == "$here" ]] && rm -- "$link"
+done
+ln -s "$here" "$plugins/dragoman-dev-$(date +%s)"
+omarchy-shell shell rescanPlugins >/dev/null

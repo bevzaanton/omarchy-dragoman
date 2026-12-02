@@ -1,0 +1,39 @@
+#!/bin/bash
+# Select a screen area and print the text tesseract finds in it.
+#   dragoman-ocr <tesseract-langs> <freeze:0|1>
+# Exit codes: 0 ok (text on stdout, may be empty), 1 cancelled,
+# 2 bad arguments, 3 missing dependency (its name on stderr), 4 OCR failed.
+set -uo pipefail
+
+langs=${1:-eng}
+freeze=${2:-0}
+[[ $langs =~ ^[A-Za-z_]+(\+[A-Za-z_]+)*$ ]] || exit 2
+
+for dep in slurp grim tesseract; do
+  command -v "$dep" >/dev/null 2>&1 || { echo "$dep" >&2; exit 3; }
+done
+
+tmp=$(mktemp --suffix=.png) || exit 4
+picker=
+cleanup() {
+  [[ -n $picker ]] && kill "$picker" 2>/dev/null
+  rm -f -- "$tmp"
+}
+trap cleanup EXIT
+
+# Freeze the screen while the area is selected, so moving content (video,
+# games) holds still. Optional: skipped when hyprpicker is not installed.
+if [[ $freeze == 1 ]] && command -v hyprpicker >/dev/null 2>&1; then
+  hyprpicker -r -z >/dev/null 2>&1 &
+  picker=$!
+  sleep 0.15
+fi
+
+geometry=$(slurp 2>/dev/null) || exit 1
+[[ -n $geometry ]] || exit 1
+
+timeout 10 grim -g "$geometry" "$tmp" 2>/dev/null || exit 4
+[[ -n $picker ]] && { kill "$picker" 2>/dev/null; picker=; }
+
+timeout 30 tesseract "$tmp" stdout -l "$langs" 2>/dev/null | head -c 65536
+(( PIPESTATUS[0] == 0 )) || exit 4
