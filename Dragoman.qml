@@ -251,7 +251,12 @@ Item {
 
   // ---- OCR -------------------------------------------------------------------------
   function startOcr() {
-    if (ocrProc.running) return
+    // Pressed again while selecting: cancel the selection, like Omarchy's own
+    // screenshot keys. slurp exits, so the helper reports "cancelled".
+    if (ocrProc.running) {
+      exec.run(["pkill", "-x", "slurp"], function() {})
+      return
+    }
     // Hide the popup first so it is never part of the captured area.
     if (root.opened) {
       root.opened = false

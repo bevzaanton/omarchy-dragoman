@@ -24,12 +24,14 @@ trap cleanup EXIT
 # Freeze the screen while the area is selected, so moving content (video,
 # games) holds still. Optional: skipped when hyprpicker is not installed.
 if [[ $freeze == 1 ]] && command -v hyprpicker >/dev/null 2>&1; then
-  hyprpicker -r -z >/dev/null 2>&1 &
+  hyprpicker -r -z </dev/null >/dev/null 2>&1 &
   picker=$!
   sleep 0.15
 fi
 
-geometry=$(slurp 2>/dev/null) || exit 1
+# slurp reads predefined boxes from stdin when it is not a terminal; the shell
+# hands us an open pipe, so without </dev/null slurp would wait forever.
+geometry=$(slurp </dev/null 2>/dev/null) || exit 1
 [[ -n $geometry ]] || exit 1
 
 timeout 10 grim -g "$geometry" "$tmp" 2>/dev/null || exit 4
