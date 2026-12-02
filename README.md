@@ -12,6 +12,7 @@
 </p>
 
 <p align="center">
+  <a href="#why-dragoman">Why Dragoman</a> ·
   <a href="#features">Features</a> ·
   <a href="#install">Install</a> ·
   <a href="#use">Use</a> ·
@@ -31,23 +32,43 @@ no API key needed.
   <img src="preview.png" alt="Dragoman translating a German notice into English" width="736">
 </p>
 
+## Why Dragoman
+
+- **Translate right in the game.** Stuck on a quest line, an item name or a
+  subtitle? Press `Super + Shift + D`, drag over the text and the translation
+  shows up on top of the game. The game stays in fullscreen, the screen is
+  frozen while you select so moving scenes and fading subtitles hold still,
+  and `Esc` takes you straight back. While the card is open, your keys go to
+  it, not to the game.
+- **Reads any language on screen.** Screen text is recognised by Tesseract in
+  whatever languages you choose (Japanese, Korean, Polish, Arabic…), not just
+  English. Lines broken by the screen layout are joined back into sentences
+  before translation.
+- **Works the moment it is installed.** The default service needs no account
+  and no key. Add DeepL or an LLM later if you want better quality.
+- **Never leaves you with an error.** When a service hits its limit or goes
+  down, the next one translates instead, and the status line says who failed,
+  why, and who stepped in:
+  `Google: rate limited (429) · translated by DuckDuckGo · from English`.
+- **Knows which way to translate.** Set your language once. Text in it goes
+  to your second language, and everything else comes back into yours, with no
+  swapping of directions by hand.
+- **Part of the shell, not another app.** It opens instantly from Omarchy's
+  own shell, with no extra background process, no Python and nothing to
+  build. It follows your theme, and its hotkeys are set in its own settings,
+  which check for conflicts with your existing bindings.
+
 ## Features
 
 - **Three ways in.** Translate the selected text, select a screen area and
   translate the text in it (OCR), or open the card and type: it translates
   when you stop typing.
-- **Any language pair.** Pick your language and a second one. On *Auto*, text
-  in your language goes into the second one and everything else into yours.
-  41 languages can also be picked directly in the card.
+- **41 languages**, picked directly in the card or left on *Auto*.
 - **Several services, one card.** DuckDuckGo (via Mozhi), DeepL, Google, or any
   OpenAI-compatible LLM, including a local Ollama. Switch service right in the
   card to translate the same text again.
-- **Fallback that tells you.** If a service fails, the next one takes over and
-  the status line says what happened, for example
-  `Google: rate limited (429) · translated by DuckDuckGo · from English`.
-- **Hotkeys you set in the app.** Record a new combination in settings.
-  Dragoman shows what already uses a key and asks before replacing it, and
-  rolls back if Hyprland rejects the change.
+- **Hotkeys you record in settings.** Dragoman shows what already uses a key,
+  asks before replacing it, and rolls back if Hyprland rejects the change.
 - **Keyboard first.** `Esc` always closes, `Ctrl + Enter` translates now,
   `Ctrl + Shift + C` copies the translation.
 - **English and Ukrainian UI**, chosen from your Omarchy language.
