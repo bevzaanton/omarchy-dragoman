@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.bevzaanton.dragoman",
+  "name": "Dragoman",
+  "version": "0.0.1",
+  "author": "bevzaanton",
+  "license": "MIT",
+  "description": "Translate selected text, a screen area (OCR) or typed text in a themed popup.",
+  "kinds": ["overlay"],
+  "keepLoaded": true,
+  "entryPoints": { "overlay": "Dragoman.qml" }
+}
