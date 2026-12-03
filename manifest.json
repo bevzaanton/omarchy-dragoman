@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.bevzaanton.dragoman",
   "name": "Dragoman",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "author": "bevzaanton",
   "license": "MIT",
   "description": "Translate selected text, a screen area (even in fullscreen games) or typed text, with automatic fallback between services.",
