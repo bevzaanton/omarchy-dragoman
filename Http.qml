@@ -1,7 +1,7 @@
 import QtQuick
 import "logic/Limits.js" as Limits
 
-// Executes provider requests with a timeout and a response-size cap.
+// Executes provider requests with a timeout and a response-size budget.
 // execute(request, callback) calls back exactly once with
 // { status, body } or { status: 0, body: "", error }.
 Item {
@@ -31,11 +31,31 @@ Item {
       xhr.abort()
     })
 
+    // Abort outside the XHR callback: Qt keeps reading the reply after the
+    // HEADERS_RECEIVED callback returns, and aborting inside it frees the
+    // reply under that read (a crash). Later events are ignored via `done`.
+    function tooLarge() {
+      finish({ status: 0, body: "", error: "response too large" })
+      Qt.callLater(function() { xhr.abort() })
+    }
+
+    // The size budget is enforced while the response arrives, not after it
+    // has been buffered: a declared Content-Length over budget is refused as
+    // soon as the headers are in, and every received chunk (LOADING fires per
+    // chunk) is measured, so at most one chunk past the limit is ever held.
     xhr.onreadystatechange = function() {
-      if (xhr.readyState !== XMLHttpRequest.DONE || done) return
+      if (done) return
+      if (xhr.readyState === XMLHttpRequest.HEADERS_RECEIVED) {
+        if (Limits.declaredTooLarge(xhr.getResponseHeader("Content-Length"))) tooLarge()
+        return
+      }
+      if (xhr.readyState === XMLHttpRequest.LOADING) {
+        if (Limits.receivedTooLarge(String(xhr.responseText || "").length)) tooLarge()
+        return
+      }
+      if (xhr.readyState !== XMLHttpRequest.DONE) return
       var body = String(xhr.responseText || "")
-      if (body.length > Limits.MAX_RESPONSE_CHARS)
-        return finish({ status: 0, body: "", error: "response too large" })
+      if (Limits.receivedTooLarge(body.length)) return tooLarge()
       if (xhr.status === 0) return finish({ status: 0, body: "", error: "no connection" })
       finish({ status: xhr.status, body: body })
     }

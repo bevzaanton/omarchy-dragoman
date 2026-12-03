@@ -1,7 +1,11 @@
 .pragma library
 
 var MAX_INPUT_CHARS = 10000      // longer input is cut and flagged in the UI
-var MAX_RESPONSE_CHARS = 524288  // responses above this are rejected
+var MAX_RESPONSE_CHARS = 524288  // responses above this are aborted while they arrive
+// A declared Content-Length above this is refused before the body is read.
+// UTF-8 needs at most 4 bytes a character, so no response within
+// MAX_RESPONSE_CHARS can declare more.
+var MAX_RESPONSE_BYTES = MAX_RESPONSE_CHARS * 4
 var TIMEOUT_MS = 12000
 var LLM_TIMEOUT_MS = 45000
 var MAX_TEXT_FIELD = 4096        // settings strings (URLs, models, keys)
@@ -27,4 +31,18 @@ function origin(url) {
 
 function stripTrailingSlash(url) {
   return String(url || "").trim().replace(/\/+$/, "")
+}
+
+// True when a Content-Length header value announces a body over budget.
+// A missing or malformed header is not a reason to refuse: the received size
+// is checked as the body arrives instead.
+function declaredTooLarge(contentLength) {
+  var v = String(contentLength === undefined || contentLength === null ? "" : contentLength).trim()
+  if (!/^[0-9]+$/.test(v)) return false
+  return Number(v) > MAX_RESPONSE_BYTES
+}
+
+// True once the part of the body received so far is over budget.
+function receivedTooLarge(chars) {
+  return Number(chars) > MAX_RESPONSE_CHARS
 }
