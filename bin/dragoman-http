@@ -1,0 +1,27 @@
+#!/bin/bash
+# One HTTP request for Dragoman, with a hard limit on the response size.
+#   dragoman-http <max-bytes> <max-seconds>  < curl-config
+#
+# The request (URL, headers including API keys, body) arrives on stdin as a
+# curl config, so none of it is ever visible in argv. The body is written to
+# stdout and cut after <max-bytes>+1 bytes, so whoever reads it never holds
+# more than that; curl also refuses a declared or counted size over the
+# limit. The HTTP status goes to stderr.
+#
+# Exit status is curl's: 0 ok, 28 timeout, 63 or 23 response too large,
+# others a network error; 2 bad arguments, 127 curl missing.
+set -uo pipefail
+
+max=${1:-}
+seconds=${2:-}
+[[ $max =~ ^[0-9]+$ && $seconds =~ ^[0-9]+$ ]] || exit 2
+
+# --disable must come first: never read ~/.curlrc. HTTP/1.1 like the
+# browser-free clients these endpoints expect; Google's gtx endpoint answers
+# HTTP/2 requests from curl with 429.
+curl --disable --config - --silent --globoff --http1.1 \
+  --max-time "$seconds" --max-filesize "$max" \
+  --location --max-redirs 3 --proto =https,http --proto-redir =https \
+  --write-out '%{stderr}%{http_code}' --output - |
+  head -c $((max + 1))
+exit "${PIPESTATUS[0]}"

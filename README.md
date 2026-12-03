@@ -97,6 +97,7 @@ touches your Hyprland config without that button.
 
 | Package | Needed for |
 |---|---|
+| `curl` | talking to the translation services (part of every Arch install) |
 | `wl-clipboard` | reading the selection, copying the translation |
 | `slurp`, `grim`, `tesseract` | translating a screen area |
 | `tesseract-data-<lang>` | each language you want to recognise on screen |
@@ -164,8 +165,10 @@ hotkeys take effect when you press **Apply hotkeys**.
   (`$DEEPL_AUTH_KEY` is used when no DeepL key is saved.)
 - An LLM key is sent only to the base URL it was saved for. Plain `http://` is
   allowed only for `localhost`.
-- Translations are always shown as plain text, never as rich text. Requests
-  have timeouts and size limits.
+- Requests go through `curl`, which gets the whole request, keys included, on
+  stdin, never on its command line. Responses are cut at 512 KB before they
+  reach the shell, and every request has a timeout.
+- Translations are always shown as plain text, never as rich text.
 
 ## Files
 
