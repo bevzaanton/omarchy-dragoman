@@ -18,10 +18,11 @@ seconds=${2:-}
 
 # --disable must come first: never read ~/.curlrc. HTTP/1.1 like the
 # browser-free clients these endpoints expect; Google's gtx endpoint answers
-# HTTP/2 requests from curl with 429.
+# HTTP/2 requests from curl with 429. Redirects are never followed, so text
+# and keys only ever reach the origin they were meant for.
 curl --disable --config - --silent --globoff --http1.1 \
   --max-time "$seconds" --max-filesize "$max" \
-  --location --max-redirs 3 --proto =https,http --proto-redir =https \
+  --proto =https,http --max-redirs 0 \
   --write-out '%{stderr}%{http_code}' --output - |
   head -c $((max + 1))
 exit "${PIPESTATUS[0]}"

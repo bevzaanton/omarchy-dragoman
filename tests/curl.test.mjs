@@ -83,6 +83,8 @@ before(async () => {
         pump()
       } else if (req.url === "/slow") {
         setTimeout(() => { if (!res.destroyed) res.end("late") }, 4000)
+      } else if (req.url === "/redirect") {
+        res.writeHead(307, { Location: "/echo" }); res.end()
       } else if (req.url === "/limited") {
         res.writeHead(429); res.end("too many")
       } else {
@@ -133,4 +135,9 @@ test("helper cuts an endless body at the budget", async () => {
 test("helper times out", async () => {
   const x = await run({ url: base + "/slow" }, 1)
   assert.equal(x.r.error, "timeout")
+})
+
+test("helper never follows a redirect", async () => {
+  const x = await run({ method: "POST", url: base + "/redirect", headers: { Authorization: "Bearer s3cret" }, body: "text" })
+  eq(x.r, { status: 307, body: "" })
 })
